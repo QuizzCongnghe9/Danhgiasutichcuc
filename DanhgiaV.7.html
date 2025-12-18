@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Thống Đánh Giá Học Sinh v24.CoinPlus</title>
+    <style>
+        :root {
+            --sidebar-width: 90px;
+            --list-width: 350px;
+            --blue-3d: #3498db;
+            --dark-navy: #1a2a3a; /* Màu nền chủ đạo */
+            --orange-vibrant: #e67e22;
+            --danger-red: #c0392b;
+            --success-green: #2ecc71;
+            --purple-neon: #9b59b6;
+            --bg-app: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: var(--bg-app);
+            margin: 0; padding: 0;
+            display: flex; flex-direction: column; align-items: center;
+            height: 100vh; overflow: hidden;
+            user-select: none;
+        }
+
+        /* --- PHẦN MỚI: CSS TRANG ĐĂNG NHẬP --- */
+        #loginScreen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--dark-navy);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 9999;
+        }
+
+        .login-box {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            border-radius: 20px;
+            border: 2px solid var(--purple-neon);
+            text-align: center;
+            backdrop-filter: blur(15px);
+            width: 320px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+        }
+
+        .login-box h2 { color: #f1c40f; margin-bottom: 25px; letter-spacing: 2px; }
+
+        .login-box input {
+            width: 100%;
+            margin-bottom: 15px;
+            padding: 12px;
+            box-sizing: border-box;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--purple-neon);
+            color: white;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.1em;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            background: var(--purple-neon);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        .btn-login:hover { background: #8e44ad; }
+        /* ------------------------------------ */
+
+        /* TOP BAR */
+        .top-bar {
+            width: 100%; padding: 10px 20px; background: rgba(255, 255, 255, 0.9);
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1); z-index: 1000;
+            box-sizing: border-box;
+        }
+
+        .input-section { display: flex; gap: 10px; }
+        input { border: 1px solid #ddd; padding: 8px 12px; border-radius: 5px; outline: none; width: 130px; }
+        .btn-add { background: var(--blue-3d); color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+
+        .game-container { display: flex; width: 100%; flex: 1; overflow: hidden; padding: 10px; box-sizing: border-box; gap: 10px; }
+
+        /* TABS SIDEBAR */
+        .tabs-sidebar {
+            width: var(--sidebar-width);
+            background: rgba(44, 62, 80, 0.95);
+            display: flex; flex-direction: column;
+            overflow-y: auto;
+            border-radius: 15px;
+        }
+        .tab-btn {
+            padding: 20px 5px; background: none; border: none;
+            color: #95a5a6; cursor: pointer; font-weight: bold;
+            border-left: 4px solid transparent; transition: 0.2s;
+        }
+        .tab-btn.active {
+            background: rgba(26, 37, 47, 0.8); color: white;
+            border-left: 4px solid var(--orange-vibrant);
+        }
+
+        /* KHUNG BÊN TRÁI */
+        .left-panel {
+            width: var(--list-width);
+            background: var(--dark-navy); 
+            border: 3px solid var(--purple-neon); 
+            border-radius: 20px;
+            overflow-y: auto; 
+            padding: 15px;
+            box-sizing: border-box;
+            box-shadow: 
+                inset 0 0 15px rgba(155, 89, 182, 0.2), 
+                8px 8px 20px rgba(0, 0, 0, 0.3);
+            color: white; 
+        }
+
+        .student-item {
+            padding: 15px; margin-bottom: 15px; border-radius: 12px;
+            background: rgba(255, 255, 255, 0.1); 
+            border: 1px solid rgba(155, 89, 182, 0.3);
+            cursor: pointer; transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex; flex-direction: column; gap: 5px;
+            position: relative;
+            color: white;
+        }
+        .student-item:hover {
+            transform: translateY(-3px);
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        .student-item.active { 
+            border: 2px solid var(--purple-neon); 
+            background: rgba(155, 89, 182, 0.2); 
+            box-shadow: 0 0 15px rgba(155, 89, 182, 0.4);
+        }
+
+        .btn-del {
+            position: absolute; top: 10px; right: 10px;
+            font-size: 18px; opacity: 0.5; transition: 0.2s;
+            filter: grayscale(1) invert(1);
+        }
+        .btn-del:hover { opacity: 1; transform: scale(1.2); filter: none; color: var(--danger-red); }
+
+        .mini-bar { 
+            width: 100%; height: 10px; background: rgba(255,255,255,0.1); 
+            border-radius: 5px; overflow: hidden; border: 1px solid rgba(255,255,255,0.05);
+        }
+        .mini-fill { height: 100%; background: var(--success-green); transition: width 0.3s; }
+
+        /* RIGHT PANEL */
+        .right-panel {
+            flex: 1; 
+            background: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.3)), url('hinhnen.jpeg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            display: flex; flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            color: white; padding: 0;
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 3px solid transparent;
+        }
+
+        .energy-bar-3d {
+            width: 100%; height: 35px; background: rgba(231, 76, 60, 0.5); 
+            border-radius: 0; margin-bottom: 0; overflow: hidden; 
+            border-bottom: 2px solid rgba(0,0,0,0.3);
+        }
+        .energy-fill { height: 100%; background: var(--success-green); transition: width 0.3s cubic-bezier(0.1, 0.7, 0.1, 1); }
+
+        #dispName {
+            width: 100%; text-align: left; padding-left: 20px;
+            font-size: 2.2em; color: #f1c40f; margin: 10px 0 0 0;
+            box-sizing: border-box;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        #dispScore {
+            width: 100%; text-align: left; padding-left: 20px;
+            font-size: 3em; margin: 0 0 20px 0; color: white;
+            box-sizing: border-box; text-shadow: 2px 2px 8px rgba(0,0,0,0.6);
+        }
+
+        .action-btns span { font-size: 90px; cursor: pointer; transition: 0.1s; display: inline-block; margin: 0 15px; filter: drop-shadow(0 5px 15px rgba(0,0,0,0.3)); }
+        .action-btns span:active { transform: scale(0.9); }
+
+        .gift-icon { position: absolute; bottom: 25px; left: 25px; font-size: 50px; cursor: pointer; filter: drop-shadow(0 5px 10px rgba(0,0,0,0.3)); }
+
+        /* MODAL */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); display: none;
+            justify-content: center; align-items: center; z-index: 2000;
+        }
+        .modal-box {
+            background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(20px);
+            padding: 40px; border-radius: 30px; border: 1px solid rgba(255,255,255,0.2);
+            color: white; text-align: center;
+        }
+
+        .gift-content { display: flex; gap: 40px; }
+        .gift-content button {
+            background: transparent; color: white; border: 1px solid rgba(255, 255, 255, 0.5);
+            padding: 8px 15px; border-radius: 5px; cursor: pointer; transition: 0.3s;
+        }
+        .gift-content button:hover { background: rgba(255, 255, 255, 0.2); border-color: white; }
+
+        .pass-input {
+            background: rgba(255,255,255,0.1); border: 1px solid white;
+            color: white; padding: 10px; border-radius: 5px; width: 200px;
+            text-align: center; font-size: 1.2em; margin-bottom: 20px;
+        }
+
+        .buy-animation {
+            position: fixed; font-size: 100px; pointer-events: none;
+            z-index: 9999; top: 50%; left: 50%; animation: giftFly 1.2s forwards;
+        }
+        @keyframes giftFly { 
+            0% { transform: translate(-50%, -50%) scale(1); opacity: 1; } 
+            100% { transform: translate(-50%, -600px) scale(3); opacity: 0; } 
+        }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<div id="loginScreen">
+    <div class="login-box">
+        <h2>ĐĂNG NHẬP</h2>
+        <input type="password" id="userLogin" placeholder="Tên đăng nhập">
+        <input type="password" id="passLogin" placeholder="Mật khẩu">
+        <button class="btn-login" onclick="checkLogin()">VÀO HỆ THỐNG</button>
+        <p id="loginError" style="color: #ff4757; font-size: 13px; margin-top: 15px; display: none;">Thông tin không chính xác!</p>
+    </div>
+</div>
+
+<div class="top-bar">
+    <div>
+        <b style="color:#d32f2f; display:block">XÃ BIỂN HỒ</b>
+        <small style="color:var(--blue-3d)">TIỂU HỌC & THCS SỐ 1 CHƯ ĐANG YA</small>
+    </div>
+    <div class="input-section">
+        <input type="text" id="newName" placeholder="Tên...">
+        <input type="text" id="newClass" placeholder="Lớp">
+        <button class="btn-add" onclick="addNewStudent()">+ THÊM</button>
+    </div>
+    <div style="text-align:right"><b>Trần Nghĩa</b><br><small>v.COIN-SYNC-UI</small></div>
+</div>
+
+<div class="game-container">
+    <div class="tabs-sidebar" id="classTabs"></div>
+    <div class="left-panel" id="studentList"></div>
+    <div class="right-panel">
+        <div id="welcome" style="margin-top: 150px; opacity:0.8; text-align: center;">
+            <h2 style="background: rgba(0,0,0,0.5); padding: 10px 20px; border-radius: 10px;">CHỌN HỌC SINH ĐỂ ĐÁNH GIÁ</h2>
+        </div>
+        
+        <div id="gameContent" class="hidden" style="width:100%;">
+            <div class="energy-bar-3d">
+                <div class="energy-fill" id="energyFill"></div>
+            </div>
+            <h1 id="dispName"></h1>
+            <h2 id="dispScore"></h2>
+            <div class="action-btns" style="margin-top: 20px; text-align: center;">
+                <span onclick="handleAction('heart')">❤️</span>
+                <span onclick="handleAction('sad')">😟</span>
+                <span onclick="handleAction('happy')">😊</span>
+            </div>
+            <div class="gift-icon" onclick="openGifts()">🎁</div>
+        </div>
+    </div>
+</div>
+
+<div id="giftModal" class="modal-overlay" onclick="closeGifts()">
+    <div class="modal-box gift-content" onclick="event.stopPropagation()">
+        <div style="text-align:center"><div style="font-size:60px">🌸</div><button onclick="buyGift('🌸', 5)">GỬI (5¢)</button></div>
+        <div style="text-align:center"><div style="font-size:60px">✏️</div><button onclick="buyGift('✏️', 10)">GỬI (10¢)</button></div>
+        <div style="text-align:center"><div style="font-size:60px">🧸</div><button onclick="buyGift('🧸', 20)">GỬI (20¢)</button></div>
+    </div>
+</div>
+
+<div id="deleteModal" class="modal-overlay">
+    <div class="modal-box" onclick="event.stopPropagation()">
+        <h3>XÁC NHẬN XÓA</h3>
+        <input type="password" id="passCode" class="pass-input" placeholder="Nhập mật khẩu...">
+        <br>
+        <button class="btn-add" style="background:#e74c3c" onclick="confirmDelete()">XÓA</button>
+        <button class="btn-add" style="background:#7f8c8d" onclick="closeDelete()">HỦY</button>
+    </div>
+</div>
+
+<script>
+    let students = JSON.parse(localStorage.getItem('v24_coin_system')) || [];
+    let activeId = null;
+    let currentClass = null;
+    let deleteIdTemp = null;
+
+    // --- HÀM ĐĂNG NHẬP MỚI ---
+    function checkLogin() {
+        const u = document.getElementById('userLogin').value;
+        const p = document.getElementById('passLogin').value;
+        
+        // Bạn có thể thay đổi 'admin' và '123' thành thông tin mình muốn
+        if (u === 'admin' && p === '123') {
+            document.getElementById('loginScreen').style.display = 'none';
+        } else {
+            document.getElementById('loginError').style.display = 'block';
+        }
+    }
+    // ------------------------
+
+    if (students.length > 0) {
+        const classes = [...new Set(students.map(s => s.class))].sort((a, b) => b.localeCompare(a, undefined, {numeric: true}));
+        currentClass = classes[0];
+    }
+
+    function addNewStudent() {
+        const n = document.getElementById('newName'), c = document.getElementById('newClass');
+        if (!n.value || !c.value) return;
+        const cls = c.value.toUpperCase();
+        students.push({ id: Date.now(), name: n.value, class: cls, score: 50 });
+        if (!currentClass) currentClass = cls;
+        saveAndRender();
+        n.value = ''; c.value = '';
+    }
+
+    function openDelete(e, id) {
+        e.stopPropagation();
+        deleteIdTemp = id;
+        document.getElementById('deleteModal').style.display = 'flex';
+        document.getElementById('passCode').focus();
+    }
+
+    function closeDelete() {
+        document.getElementById('deleteModal').style.display = 'none';
+        document.getElementById('passCode').value = '';
+    }
+
+    function confirmDelete() {
+        if (document.getElementById('passCode').value === '123') {
+            students = students.filter(s => s.id !== deleteIdTemp);
+            if (activeId === deleteIdTemp) activeId = null;
+            saveAndRender();
+            updateUI();
+            closeDelete();
+        } else alert("Sai mật khẩu!");
+    }
+
+    function saveAndRender() {
+        localStorage.setItem('v24_coin_system', JSON.stringify(students));
+        const tabBox = document.getElementById('classTabs');
+        const classes = [...new Set(students.map(s => s.class))].sort((a, b) => b.localeCompare(a, undefined, {numeric: true}));
+        if (currentClass && !classes.includes(currentClass)) currentClass = classes[0] || null;
+        tabBox.innerHTML = '';
+        classes.forEach(c => {
+            const btn = document.createElement('button');
+            btn.className = `tab-btn ${currentClass === c ? 'active' : ''}`;
+            btn.innerText = c;
+            btn.onclick = () => { currentClass = c; activeId = null; saveAndRender(); updateUI(); };
+            tabBox.appendChild(btn);
+        });
+
+        const listBox = document.getElementById('studentList');
+        listBox.innerHTML = '';
+        const filtered = students.filter(s => s.class === currentClass);
+        filtered.forEach(s => {
+            const div = document.createElement('div');
+            div.className = `student-item ${activeId === s.id ? 'active' : ''}`;
+            div.onclick = () => { activeId = s.id; updateUI(); saveAndRender(); };
+            div.innerHTML = `
+                <div class="btn-del" onclick="openDelete(event, ${s.id})">🗑️</div>
+                <div style="display:flex; justify-content:space-between; font-weight:bold; width:85%">
+                    <span>${s.name}</span>
+                    <span style="color:var(--orange-vibrant)">${s.score}¢</span>
+                </div>
+                <div class="mini-bar"><div class="mini-fill" style="width:${Math.min(s.score, 100)}%"></div></div>
+            `;
+            listBox.appendChild(div);
+        });
+    }
+
+    function updateUI() {
+        const s = students.find(x => x.id === activeId);
+        const welcome = document.getElementById('welcome'), content = document.getElementById('gameContent');
+        if (!s) { welcome.classList.remove('hidden'); content.classList.add('hidden'); return; }
+        welcome.classList.add('hidden'); content.classList.remove('hidden');
+        document.getElementById('dispName').innerText = s.name;
+        document.getElementById('dispScore').innerText = s.score + " ¢";
+        document.getElementById('energyFill').style.width = Math.min(s.score, 100) + "%";
+    }
+
+    function handleAction(type) {
+        if (!activeId) return;
+        const s = students.find(x => x.id === activeId);
+        if (type === 'heart') s.score += 1;
+        else if (type === 'sad') s.score = Math.max(0, s.score - 2);
+        else if (type === 'happy') s.score += 3;
+        updateUI(); saveAndRender(); 
+    }
+
+    function openGifts() { if(activeId) document.getElementById('giftModal').style.display = 'flex'; }
+    function closeGifts() { document.getElementById('giftModal').style.display = 'none'; }
+    function buyGift(icon, price) {
+        const s = students.find(x => x.id === activeId);
+        if (s.score < price) return alert("Học sinh không đủ coin!");
+        s.score -= price;
+        const fly = document.createElement('div');
+        fly.className = 'buy-animation'; fly.innerHTML = icon;
+        document.body.appendChild(fly);
+        setTimeout(() => fly.remove(), 1200);
+        updateUI(); saveAndRender(); closeGifts();
+    }
+    saveAndRender();
+</script>
+</body>
+</html>
